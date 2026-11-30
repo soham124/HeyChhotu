@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#F28C28" />
-  <meta name="description" content="Chotu: voice-first Hinglish manager for kirana stores. Udhaar khata, stock and daily hisaab — just speak." />
-  <title>Chotu · Kirana ka awaaz wala manager</title>
+  <meta name="theme-color" content="#1D3FA6" />
+  <meta name="description" content="Chotu: voice-first Hinglish khata book for kirana stores. Udhaar, stock and daily hisaab — just speak." />
+  <title>Chotu · Awaaz wali khata book</title>
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Kalam:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/style.css" />
 </head>
 <body>
@@ -25,73 +25,119 @@
     <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></symbol>
     <symbol id="i-speak" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></symbol>
     <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol>
   </svg>
 
-  <div class="app">
-    <header class="top">
+  <header class="top">
+    <div class="top-row">
+      <button id="backBtn" class="icon-btn" aria-label="Wapas" hidden><svg><use href="#i-back"/></svg></button>
       <div class="brand">
         <span class="logo" aria-hidden="true"><svg><use href="#i-mic"/></svg></span>
-        <span class="brand-name">Chotu</span>
-        <span class="brand-sub">छोटू</span>
+        <div><div class="brand-name">Chotu <span>छोटू</span></div><div class="brand-sub" id="viewTitle">Awaaz wali khata book</div></div>
       </div>
-      <span id="engine" class="engine" title="Voice engine">Offline</span>
-    </header>
+      <button id="gearBtn" class="icon-btn" aria-label="Settings"><svg><use href="#i-gear"/></svg></button>
+    </div>
+    <div class="sum">
+      <div class="sum-col red"><span>Lena hai</span><b id="sumLena">₹0</b></div>
+      <div class="sum-col green"><span>Aaj mila</span><b id="sumMila">₹0</b></div>
+      <div class="sum-col"><span>Aaj bikri</span><b id="sumBikri">₹0</b></div>
+    </div>
+  </header>
 
+  <div class="app">
     <!-- HOME: speak -->
     <main id="view-bolo" class="view active" aria-label="Bolo">
-      <section id="reply" class="reply" aria-live="polite">
+      <div class="chips-row"><span id="engine" class="engine">Offline</span><span id="sync" class="engine" hidden><svg><use href="#i-cloud"/></svg> <span id="syncText">Cloud</span></span></div>
+      <section id="reply" class="reply paper" aria-live="polite">
         <p class="reply-text" id="replyText">Namaste! Mic dabaa ke boliye.</p>
         <div id="replyExtra"></div>
       </section>
-
       <p id="heard" class="heard" aria-live="polite"></p>
-
       <div class="mic-wrap">
         <span class="ring r1"></span><span class="ring r2"></span>
-        <button id="mic" class="mic" aria-label="Dabaa ke boliye">
-          <svg><use href="#i-mic"/></svg>
-        </button>
+        <button id="mic" class="mic" aria-label="Dabaa ke boliye"><svg><use href="#i-mic"/></svg></button>
       </div>
       <p class="mic-hint" id="micHint">Dabaa ke rakhiye, boliye</p>
-
       <button id="undo" class="btn ghost undo" hidden><svg><use href="#i-undo"/></svg> Wapas lo</button>
-      <button id="hisaabBtn" class="btn big saffron"><svg><use href="#i-receipt"/></svg> Din ka hisaab</button>
-
+      <button id="hisaabBtn" class="btn big blue"><svg><use href="#i-receipt"/></svg> Din ka hisaab</button>
       <section class="tries">
         <p class="tries-title">Ya yeh dabaiye:</p>
         <div id="tries" class="tries-list"></div>
       </section>
     </main>
 
-    <!-- KHATA -->
+    <!-- KHATA: customer list -->
     <main id="view-khata" class="view" aria-label="Khata">
-      <div class="total">
-        <span class="total-label">Kul udhaar</span>
-        <span class="total-num" id="totalUdhaar">₹0</span>
+      <div id="khataList" class="ledger-list paper"></div>
+    </main>
+
+    <!-- CUSTOMER LEDGER -->
+    <main id="view-cust" class="view" aria-label="Grahak khata">
+      <div class="cust-head paper">
+        <div class="avatar big" id="custAvatar">R</div>
+        <div><div class="cust-title" id="custName">Ramesh</div><div class="cust-sub" id="custSub"></div></div>
+        <div class="cust-bal-big" id="custBal">₹0</div>
       </div>
-      <div id="khataList" class="cards"></div>
+      <div class="cust-acts">
+        <button class="btn" id="custRemind"><svg><use href="#i-bell"/></svg> Yaad dilao</button>
+        <button class="btn wa" id="custWa"><svg><use href="#i-chat"/></svg> WhatsApp</button>
+      </div>
+      <div class="ledger paper">
+        <div class="ledger-head"><span>Entry</span><span class="red">Diya</span><span class="green">Mila</span></div>
+        <div id="custEntries"></div>
+      </div>
+      <div class="gave-got">
+        <button class="btn huge redfill" id="gaveBtn"><svg><use href="#i-mic"/></svg> Diya ₹</button>
+        <button class="btn huge greenfill" id="gotBtn"><svg><use href="#i-mic"/></svg> Mila ₹</button>
+      </div>
     </main>
 
     <!-- STOCK -->
     <main id="view-stock" class="view" aria-label="Stock">
-      <div class="total">
-        <span class="total-label">Stock</span>
-        <span class="total-sub" id="lowCount"></span>
-      </div>
+      <div class="total"><span class="total-label">Stock register</span><span class="total-sub" id="lowCount"></span></div>
       <div id="stockList" class="grid"></div>
       <button id="reset" class="btn ghost reset">Demo data wapas shuru karo</button>
     </main>
 
-    <nav class="tabs" aria-label="Screens">
-      <button class="tab active" data-view="bolo"><svg><use href="#i-mic"/></svg><span>Bolo</span></button>
-      <button class="tab" data-view="khata"><svg><use href="#i-book"/></svg><span>Khata</span></button>
-      <button class="tab" data-view="stock"><svg><use href="#i-box"/></svg><span>Stock</span></button>
-    </nav>
+    <!-- SETTINGS -->
+    <main id="view-settings" class="view" aria-label="Settings">
+      <section class="set paper">
+        <h2>Gemini <small>samajhne ke liye</small></h2>
+        <p class="set-help">Hinglish command ko sahi entry mein badalta hai. Sabse naya Flash model apne aap chuna jaata hai.</p>
+        <input id="kGemini" type="password" autocomplete="off" spellcheck="false" placeholder="Gemini API key (AIza…)" />
+        <p class="set-status" id="sGemini"></p>
+      </section>
+      <section class="set paper">
+        <h2>ElevenLabs <small>sunna + bolna</small></h2>
+        <p class="set-help">Scribe se awaaz sunta hai, multilingual voice se jawab deta hai. Best model aur Indian voice apne aap.</p>
+        <input id="kEleven" type="password" autocomplete="off" spellcheck="false" placeholder="ElevenLabs API key (sk_…)" />
+        <p class="set-status" id="sEleven"></p>
+      </section>
+      <section class="set paper">
+        <h2>Supabase <small>cloud khata</small></h2>
+        <p class="set-help">Khata cloud mein surakshit. Ek baar <code>supabase/schema.sql</code> chalaiye.</p>
+        <input id="kSbUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://xxxx.supabase.co" />
+        <input id="kSbKey" type="password" autocomplete="off" spellcheck="false" placeholder="anon / publishable key" />
+        <label class="set-help" for="kShop">Dukaan code (doosre phone par yahi daaliye)</label>
+        <input id="kShop" type="text" autocomplete="off" spellcheck="false" placeholder="auto" />
+        <p class="set-status" id="sSupabase"></p>
+      </section>
+      <button id="saveKeys" class="btn big blue"><svg><use href="#i-check"/></svg> Save &amp; test</button>
+      <button id="clearKeys" class="btn ghost">Keys hatao</button>
+      <p class="set-help">Keys sirf is phone par rehti hain aur seedha Google / ElevenLabs / Supabase ko jaati hain.</p>
+    </main>
   </div>
 
-  <!-- listening overlay -->
+  <nav class="tabs" aria-label="Screens">
+    <button class="tab" data-view="khata"><svg><use href="#i-book"/></svg><span>Khata</span></button>
+    <button class="tab fab active" data-view="bolo"><svg><use href="#i-mic"/></svg><span>Bolo</span></button>
+    <button class="tab" data-view="stock"><svg><use href="#i-box"/></svg><span>Stock</span></button>
+  </nav>
+
   <div id="listen" class="overlay listen" hidden>
-    <p class="listen-title">Boliye, sun raha hoon…</p>
+    <p class="listen-title" id="listenTitle">Boliye, sun raha hoon…</p>
     <p class="listen-live" id="live"></p>
     <div class="mic-wrap big">
       <span class="ring r1"></span><span class="ring r2"></span>
@@ -100,26 +146,27 @@
     <p class="mic-hint" id="listenHint">Chhodiye jab bol chuke</p>
   </div>
 
-  <!-- thinking -->
   <div id="think" class="overlay think" hidden>
     <div class="dots"><span></span><span></span><span></span></div>
-    <p class="think-text">Samajh raha hoon…</p>
+    <p class="think-text" id="thinkText">Samajh raha hoon…</p>
   </div>
 
-  <!-- confirm -->
   <div id="confirm" class="overlay confirm" hidden>
-    <p class="confirm-heard" id="confirmHeard"></p>
-    <p class="confirm-text" id="confirmText"></p>
-    <div id="confirmChips" class="chips"></div>
-    <p class="confirm-warn" id="confirmWarn"></p>
+    <div class="confirm-card paper">
+      <p class="confirm-heard" id="confirmHeard"></p>
+      <p class="confirm-text" id="confirmText"></p>
+      <div id="confirmChips" class="chips"></div>
+      <p class="confirm-warn" id="confirmWarn"></p>
+    </div>
     <div class="confirm-btns">
-      <button id="yes" class="btn huge green"><svg><use href="#i-check"/></svg> Haan, sahi hai</button>
+      <button id="yes" class="btn huge greenfill"><svg><use href="#i-check"/></svg> Haan, sahi hai</button>
       <button id="no" class="btn huge red"><svg><use href="#i-x"/></svg> Galat hai, dobara bolo</button>
     </div>
   </div>
 
   <script src="/js/parser.js"></script>
   <script src="/js/seed.js"></script>
+  <script src="/js/engines.js"></script>
   <script src="/js/app.js"></script>
 </body>
 </html>

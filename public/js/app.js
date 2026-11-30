@@ -16,8 +16,22 @@
   let state;
   try { state = JSON.parse(localStorage.getItem(STORE)); } catch (_) { state = null; }
   if (!state || !state.customers || !state.stock) state = seed();
-  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {} };
-  save();
+  const E = window.ChotuEngines;
+  let syncTimer = null;
+  function setSync(text, cls) { const s = $('sync'); s.hidden = !E.has('supabase'); s.className = 'engine ' + (cls || ''); $('syncText').textContent = text; }
+  function cloudPush() {
+    if (!E.has('supabase')) return;
+    clearTimeout(syncTimer);
+    setSync('Sync…');
+    syncTimer = setTimeout(() => {
+      state.savedAt = Date.now();
+      E.cloudSave(state).then(() => setSync('Cloud mein saved', 'on')).catch(() => setSync('Cloud offline', 'err'));
+    }, 800);
+  }
+  const save = () => { state.savedAt = Date.now(); try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {} if (typeof updateSums === 'function') updateSums(); if ($('view-cust').classList.contains('active')) renderCust(); cloudPush(); };
+  try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {}
+  let ctxEntry = null; // {customer, type:'diya'|'mila'} when speaking from a customer's ledger page
+  let curCust = null;
 
   let cfg = { gemini: false, elevenlabs: false };
   let pending = null;   // action waiting for "Haan"
@@ -55,6 +69,9 @@
   async function speak(text) {
     stopSpeaking();
     const spoken = text.replace(/₹\s?([\d,]+)/g, '$1 rupaye');
+    if (E.has('eleven')) {
+      try { audio = new Audio(await E.tts(spoken)); await audio.play(); return; } catch (_) { /* fall through */ }
+    }
     if (cfg.elevenlabs) {
       try {
         const r = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: spoken }) });
@@ -78,30 +95,59 @@
     speak(text);
   }
   function show(id, on) { $(id).hidden = !on; }
+  const TITLES = { bolo: 'Awaaz wali khata book', khata: 'Grahak khata', stock: 'Stock register', settings: 'Settings · API keys', cust: 'Grahak ka khata' };
   function go(view) {
     document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + view));
-    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.view === view));
+    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.view === view || (view === 'cust' && t.dataset.view === 'khata')));
+    $('viewTitle').textContent = TITLES[view] || '';
+    $('backBtn').hidden = !(view === 'cust' || view === 'settings');
+    $('backBtn').dataset.to = view === 'cust' ? 'khata' : 'bolo';
     if (view === 'khata') renderKhata();
     if (view === 'stock') renderStock();
+    if (view === 'cust') renderCust();
+    if (view === 'settings') renderSettings();
+    if (view !== 'cust') ctxEntry = null;
     window.scrollTo({ top: 0 });
   }
 
+  function updateSums() {
+    const t = todayEntries();
+    const sum = (type) => t.filter((e) => e.type === type).reduce((s, e) => s + e.amount, 0);
+    $('sumLena').textContent = rs(state.customers.reduce((s, c) => s + Math.max(0, c.balance), 0));
+    $('sumMila').textContent = rs(sum('payment'));
+    $('sumBikri').textContent = rs(sum('sale') + sum('udhaar'));
+  }
+
+  const ago = (ts) => { const d = Math.floor((Date.now() - ts) / DAY); return d <= 0 ? 'aaj' : d === 1 ? 'kal' : `${d} din pehle`; };
   function renderKhata(flashName) {
-    const total = state.customers.reduce((s, c) => s + Math.max(0, c.balance), 0);
-    $('totalUdhaar').textContent = rs(total);
     const list = [...state.customers].sort((a, b) => daysLate(b) - daysLate(a) || b.balance - a.balance);
     $('khataList').innerHTML = list.map((c) => {
       const late = daysLate(c);
-      return `<article class="cust ${late >= OVERDUE_DAYS ? 'late' : ''} ${flashName === c.name ? 'flash' : ''}" data-name="${esc(c.name)}">
-        <div class="avatar">${esc(c.name[0])}</div>
-        <div class="cust-name">${esc(c.name)}${late >= OVERDUE_DAYS ? `<span class="late-chip">${late} din se</span>` : ''}</div>
-        <div class="cust-bal ${c.balance <= 0 ? 'zero' : ''}">${c.balance <= 0 ? 'Hisaab saaf' : rs(c.balance)}</div>
-        ${c.balance > 0 ? `<div class="cust-actions">
-          <button class="btn" data-act="remind"><svg><use href="#i-bell"/></svg> Yaad dilao</button>
-          <button class="btn wa" data-act="wa"><svg><use href="#i-chat"/></svg> WhatsApp</button>
-        </div>` : ''}
-      </article>`;
+      const last = [...state.ledger].reverse().find((e) => e.customer === c.name);
+      const sub = late >= OVERDUE_DAYS ? `${late} din se baaki` : last ? `Pichhli entry: ${ago(last.ts)}` : 'Koi entry nahi';
+      return `<button class="row ${flashName === c.name ? 'flash' : ''}" data-name="${esc(c.name)}">
+        <span class="avatar">${esc(c.name[0])}</span>
+        <span><span class="row-name">${esc(c.name)}</span><br><span class="row-sub ${late >= OVERDUE_DAYS ? 'late' : ''}">${sub}</span></span>
+        <span class="row-amt"><b class="${c.balance <= 0 ? 'zero' : ''}">${c.balance <= 0 ? 'Saaf' : rs(c.balance)}</b><span>${c.balance > 0 ? 'lena hai' : c.balance < 0 ? 'advance' : ''}</span></span>
+      </button>`;
     }).join('');
+  }
+
+  function renderCust() {
+    const c = cust(curCust); if (!c) return go('khata');
+    const late = daysLate(c);
+    $('custAvatar').textContent = c.name[0];
+    $('custName').textContent = c.name;
+    $('custSub').textContent = c.balance > 0 ? (late ? `Lena hai · ${late} din se` : 'Lena hai') : 'Hisaab saaf';
+    $('custBal').textContent = c.balance > 0 ? rs(c.balance) : c.balance < 0 ? `${rs(-c.balance)} advance` : '₹0';
+    $('custBal').classList.toggle('zero', c.balance <= 0);
+    const rows = state.ledger.filter((e) => e.customer === c.name && (e.type === 'udhaar' || e.type === 'payment' || e.type === 'sale')).slice().reverse();
+    $('custEntries').innerHTML = rows.length ? rows.map((e) => {
+      const what = e.items && e.items.length ? itemsText(e.items) : (e.type === 'payment' ? 'Paise mile' : e.type === 'sale' ? 'Nakad' : 'Udhaar');
+      const when = new Date(e.ts).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+      return `<div class="entry"><span><span class="entry-what">${esc(what)}</span><br><span class="entry-when">${when}</span></span>
+        <span class="red">${e.type === 'udhaar' ? rs(e.amount) : ''}</span><span class="green">${e.type === 'payment' ? rs(e.amount) : ''}</span></div>`;
+    }).join('') : `<div class="entry empty">Abhi koi entry nahi. Neeche “Diya” ya “Mila” dabaa ke boliye.</div>`;
   }
 
   function renderStock(flashKey) {
@@ -260,7 +306,8 @@
       customers: state.customers.map((c) => c.name),
       stock: state.stock.map((s) => ({ key: s.key, name: s.name, unit: s.unit })),
     };
-    if (audioClip) body.audio = audioClip;
+    if (E.has('gemini')) return E.understand(text, audioClip && audioClip.data ? audioClip : null, { customers: body.customers, stock: body.stock });
+    if (audioClip) body.audio = { mime: audioClip.mime, data: audioClip.data };
     const r = await fetch('/api/understand', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (!r.ok) throw new Error('gemini ' + r.status);
     const j = await r.json();
@@ -275,10 +322,15 @@
     heard = (heard || '').trim();
     $('heard').textContent = heard ? `“${heard}”` : '';
     if (!heard && !audioClip) return sayAgain('');
+    // spoken from a customer's ledger page: "500" or "2 kilo cheeni" belongs to that customer
+    if (ctxEntry && heard) {
+      const p0 = parse(heard, state);
+      if (!p0 || !p0.customer || p0.isNew) heard = ctxEntry.type === 'mila' ? `${ctxEntry.customer} ne ${heard} diye` : `${ctxEntry.customer} ko ${heard} udhaar`;
+    }
     let a = heard ? parse(heard, state) : null;
     const lowConf = conf > 0 && conf < LOW_CONF;
     const needAI = !a || a.confidence < 0.75 || lowConf || !heard;
-    if (needAI && cfg.gemini) {
+    if (needAI && (cfg.gemini || E.has('gemini'))) {
       show('think', true);
       try {
         const r = await askGemini(heard, audioClip);
@@ -326,7 +378,7 @@
       tick();
       stream._ctx = ctx;
     } catch (_) {}
-    if (cfg.gemini && window.MediaRecorder) { // keep the clean audio so Gemini can re-listen when unsure
+    if ((cfg.gemini || E.has('gemini') || E.has('eleven')) && window.MediaRecorder) { // keep the clean audio for Scribe / Gemini
       try {
         chunks = [];
         recorder = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : '' });
@@ -348,7 +400,7 @@
     const blob = new Blob(chunks, { type });
     if (blob.size < 2000) return null;
     const b64 = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
-    return { mime: type, data: b64 };
+    return { mime: type, data: b64, blob };
   }
 
   function renderLive() {
@@ -358,10 +410,10 @@
   async function startListening(m) {
     if (listening) return;
     stopSpeaking();
-    if (!SR && !cfg.gemini) {
+    if (!SR && !cfg.gemini && !E.has('gemini') && !E.has('eleven')) {
       return say('Is browser mein awaaz pehchaan nahi hoti. Chrome mein kholiye, ya neeche wala button dabaiye.', 'warn');
     }
-    listening = true; mode = m || 'hold';
+    listening = true; mode = m || 'hold'; $('listenTitle').textContent = 'Boliye, sun raha hoon…';
     finalText = ''; interimText = ''; bestConf = 0; renderLive();
     $('listenHint').textContent = mode === 'hold' ? 'Chhodiye jab bol chuke' : 'Bol ke ruk jaiye';
     show('listen', true);
@@ -402,10 +454,15 @@
     await new Promise((r) => setTimeout(r, 350)); // let the last final result land
     if (rec) { rec.onend = null; rec.onresult = null; rec = null; }
     closeMic();
-    const text = (finalText + ' ' + interimText).trim();
-    const conf = finalText ? bestConf : (interimText ? 0.4 : 0);
+    let text = (finalText + ' ' + interimText).trim();
+    let conf = finalText ? bestConf : (interimText ? 0.4 : 0);
     const audioClip = await clip();
     show('listen', false);
+    if (audioClip && E.has('eleven')) { // ElevenLabs Scribe: the main ears when a key is set
+      $('thinkText').textContent = 'Sun raha hoon…'; show('think', true);
+      try { const s = await E.transcribe(audioClip.blob); if (s.text) { text = s.text; conf = s.confidence; } } catch (_) { /* keep browser text */ }
+      show('think', false); $('thinkText').textContent = 'Samajh raha hoon…';
+    }
     handle(text, conf, audioClip);
   }
 
@@ -461,13 +518,60 @@
   });
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => go(t.dataset.view)));
   $('khataList').addEventListener('click', (e) => {
-    const card = e.target.closest('.cust'); if (!card) return;
-    const c = cust(card.dataset.name);
-    const act = e.target.closest('[data-act]')?.dataset.act;
-    if (act === 'remind') { const t = reminderText(c); $('replyText').textContent = t; speak(t); }
-    else if (act === 'wa') window.open(`https://wa.me/${c.phone || ''}?text=${encodeURIComponent(reminderText(c))}`, '_blank');
-    else speak(c.balance > 0 ? `${c.name} ka udhaar ${rs(c.balance)}.` : `${c.name} ka hisaab saaf hai.`);
+    const row = e.target.closest('.row'); if (!row) return;
+    curCust = row.dataset.name; go('cust');
+    const c = cust(curCust);
+    speak(c.balance > 0 ? `${c.name} ka udhaar ${rs(c.balance)} hai.` : `${c.name} ka hisaab saaf hai.`);
   });
+  $('custRemind').addEventListener('click', () => { const c = cust(curCust); if (c && c.balance > 0) speak(reminderText(c)); });
+  $('custWa').addEventListener('click', () => { const c = cust(curCust); if (c) window.open(`https://wa.me/${c.phone || ''}?text=${encodeURIComponent(reminderText(c))}`, '_blank'); });
+  const ledgerVoice = (type) => {
+    ctxEntry = { customer: curCust, type };
+    speak(type === 'diya' ? `${curCust} ko kya diya? Boliye.` : `${curCust} se kitne mile? Boliye.`);
+    setTimeout(() => { startListening('tap'); $('listenTitle').textContent = type === 'diya' ? `${curCust} ko kya diya?` : `${curCust} se kitne mile?`; }, 900);
+  };
+  $('gaveBtn').addEventListener('click', () => ledgerVoice('diya'));
+  $('gotBtn').addEventListener('click', () => ledgerVoice('mila'));
+  $('backBtn').addEventListener('click', () => go($('backBtn').dataset.to || 'bolo'));
+  $('gearBtn').addEventListener('click', () => go('settings'));
+
+  // ---------------- settings: bring your own keys ----------------
+  function renderSettings() {
+    const k = E.keys;
+    $('kGemini').value = k.gemini || ''; $('kEleven').value = k.eleven || '';
+    $('kSbUrl').value = k.sbUrl || ''; $('kSbKey').value = k.sbKey || ''; $('kShop').value = k.shop || '';
+    const st = (id, text, cls) => { $(id).textContent = text; $(id).className = 'set-status ' + (cls || ''); };
+    st('sGemini', k.gemini ? `Model: ${k.geminiModel || 'auto'}` : (cfg.gemini ? 'Server key chal rahi hai' : 'Key nahi hai, offline parser chal raha hai'), k.gemini ? 'ok' : '');
+    st('sEleven', k.eleven ? `Sunna: ${k.elevenStt || 'scribe'} · Bolna: ${k.elevenTts || 'auto'} · Awaaz: ${k.elevenVoiceName || 'auto'}` : 'Key nahi hai, browser ki awaaz chal rahi hai', k.eleven ? 'ok' : '');
+    st('sSupabase', E.has('supabase') ? `Dukaan code: ${E.shopId()}` : 'Sirf is phone mein saved (localStorage)', E.has('supabase') ? 'ok' : '');
+  }
+  $('saveKeys').addEventListener('click', async () => {
+    const prevShop = E.keys.shop;
+    E.set({ gemini: $('kGemini').value.trim(), eleven: $('kEleven').value.trim(), sbUrl: $('kSbUrl').value.trim(), sbKey: $('kSbKey').value.trim(), shop: $('kShop').value.trim() });
+    const st = (id, text, cls) => { $(id).textContent = text; $(id).className = 'set-status ' + cls; };
+    const jobs = [];
+    if (E.has('gemini')) { st('sGemini', 'Test ho raha hai…', ''); jobs.push(E.pickGemini().then((m) => st('sGemini', `Chal raha hai · model ${m}`, 'ok')).catch((e) => st('sGemini', e.message, 'err'))); }
+    if (E.has('eleven')) { st('sEleven', 'Test ho raha hai…', ''); jobs.push(E.pickEleven().then((m) => st('sEleven', `Chal raha hai · sunna ${m.stt} · bolna ${m.tts} · awaaz ${m.voice}`, 'ok')).catch((e) => st('sEleven', e.message, 'err'))); }
+    if (E.has('supabase')) {
+      st('sSupabase', 'Cloud se jod raha hoon…', '');
+      jobs.push(E.cloudLoad().then((data) => {
+        if (data && data.customers && (E.keys.shop !== prevShop || (data.savedAt || 0) > (state.savedAt || 0))) { state = data; try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {} updateSums(); st('sSupabase', `Cloud se khata aa gaya · code ${E.shopId()}`, 'ok'); }
+        else { return E.cloudSave(state).then(() => st('sSupabase', `Cloud mein saved · code ${E.shopId()}`, 'ok')); }
+      }).catch((e) => st('sSupabase', `${e.message}. schema.sql chalaya?`, 'err')));
+    }
+    await Promise.all(jobs);
+    $('kShop').value = E.keys.shop || '';
+    setSync('Cloud', E.has('supabase') ? 'on' : '');
+    refreshEngineChip();
+    speak('Settings save ho gayi.');
+  });
+  $('clearKeys').addEventListener('click', () => { E.set({ gemini: '', eleven: '', sbUrl: '', sbKey: '', geminiModel: '', elevenTts: '', elevenVoice: '', elevenVoiceName: '', elevenStt: '' }); renderSettings(); refreshEngineChip(); setSync('', ''); });
+  function refreshEngineChip() {
+    const e = $('engine');
+    const on = [E.has('eleven') || cfg.elevenlabs ? 'ElevenLabs' : null, E.has('gemini') || cfg.gemini ? 'Gemini' : null].filter(Boolean);
+    e.textContent = on.length ? `AI: ${on.join(' + ')}` : 'Offline mode';
+    e.classList.toggle('on', on.length > 0);
+  }
   $('stockList').addEventListener('click', (e) => {
     const b = e.target.closest('.item'); if (!b) return;
     const it = item(b.dataset.key); speak(`${it.name} ${qtyFmt(it.qty)} ${it.unit} bacha hai.`);
@@ -477,11 +581,18 @@
   // ---------------- boot ----------------
   fetch('/api/config').then((r) => (r.ok ? r.json() : {})).then((c) => {
     cfg = Object.assign(cfg, c || {});
-    const e = $('engine');
-    if (cfg.gemini || cfg.elevenlabs) { e.textContent = 'AI awaaz'; e.classList.add('on'); e.title = `Gemini: ${cfg.gemini ? 'on' : 'off'} · ElevenLabs: ${cfg.elevenlabs ? 'on' : 'off'}`; }
+    refreshEngineChip();
   }).catch(() => {});
+  refreshEngineChip();
   if (!SR) $('micHint').textContent = 'Chrome mein boliye, ya neeche dabaiye';
-  renderKhata(); renderStock();
+  renderKhata(); renderStock(); updateSums();
+  if (E.has('supabase')) {
+    setSync('Cloud…');
+    E.cloudLoad().then((data) => {
+      if (data && data.customers && (data.savedAt || 0) > (state.savedAt || 0)) { state = data; try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {} renderKhata(); renderStock(); updateSums(); }
+      setSync('Cloud mein saved', 'on');
+    }).catch(() => setSync('Cloud offline', 'err'));
+  }
 
   // debug/demo hook (used by the video recorder and tests)
   window.Chotu = { handle, simulate, go, get state() { return state; }, reset() { state = seed(); save(); renderKhata(); renderStock(); } };

@@ -33,7 +33,7 @@ Without Docker: `npm start` (Node 18+, zero dependencies).
 - **Confirmation before every save:** "Ramesh ko ₹500 udhaar, 2 kilo cheeni. Sahi hai?" with giant **Haan, sahi hai** / **Galat hai, dobara bolo** buttons. **Wapas lo** undoes the last entry.
 - **Never guesses:** low recogniser confidence or an unclear command gets "Phir se boliye, awaaz saaf nahi aayi", and the screen shows what was heard.
 - **Hinglish all the way:** understands Latin Hinglish *and* Devanagari transcripts, and Hindi/English numbers ("paanch sau", "dedh sau", "do hazaar", "five hundred"). It fuzzy-matches names and items (chini/cheeni/sugar/शक्कर).
-- **Khata screen:** every customer's balance in giant numbers, overdue badges, and a **Yaad dilao** button that speaks a reminder. A WhatsApp share sends the same reminder.
+- **Khata book:** ruled ledger pages, a red "lena hai" / green "mila" summary, a customer list with overdue flags, and a page per customer with Diya (gave) / Mila (got) entries. Big **Diya ₹** and **Mila ₹** buttons let you just say "500" or "2 kilo cheeni" for that customer. **Yaad dilao** speaks a reminder; WhatsApp shares it.
 - **Stock screen:** giant quantities, with low stock flagged in red.
 - Text is 20px or larger everywhere. No menus, no settings, no login. All data stays in the browser (`localStorage`).
 
@@ -56,7 +56,19 @@ Without Docker: `npm start` (Node 18+, zero dependencies).
 
 If a paid service gets expensive or goes down, Chotu drops back to the offline path automatically and keeps working.
 
-## Optional keys
+## Bring your own keys (in the app)
+
+Tap the **gear** icon (top right) → Settings:
+
+| Service | What Chotu uses it for | Model choice |
+|---|---|---|
+| **ElevenLabs** | **Input:** Scribe speech-to-text on the noise-suppressed mic clip. **Output:** every spoken reply | Picked automatically from your account: Scribe v2 (falls back to v1); `eleven_multilingual_v2` (falls back to v3 / flash); an Indian or Hindi voice if your library has one |
+| **Gemini** | Turns the transcript (plus audio) into a structured khata entry, and is checked against your real customers and stock | Newest stable **Flash** model your key can access, read from the models API |
+| **Supabase** | Cloud copy of the khata. The same *dukaan code* on another phone restores it | Run [`supabase/schema.sql`](supabase/schema.sql) once in the SQL editor. The table is locked by RLS and reachable only through two RPC functions keyed by the secret shop UUID |
+
+Keys are stored only in that phone's browser and go straight to Google, ElevenLabs and Supabase. They are never sent to our server.
+
+## Optional server keys
 
 Copy `.env.example` to `.env` (or export the variables) and restart:
 
