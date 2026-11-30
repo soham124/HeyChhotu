@@ -113,7 +113,7 @@
         <li><b>Reminders:</b> overdue customers flagged and a spoken or WhatsApp reminder in one tap</li>
       </ul>
     </div>
-    <div class="col" style="flex:.65;align-items:center"><img class="phone" src="img/4-done.png" alt="Chotu home screen after saving an udhaar entry"></div>
+    <div class="col" style="flex:.65;align-items:center"><img class="phone" src="img/n-home.png" alt="Chotu home screen after saving an udhaar entry"></div>
   </div>
 </section>
 
@@ -137,17 +137,17 @@
 <!-- 6 -->
 <section class="s" data-n="6">
   <p class="kick">The working prototype</p>
-  <h2>One screen at a time, giant text, warm colours</h2>
+  <h2>A khata book you talk to</h2>
   <div class="row" style="gap:22px;align-items:flex-start">
-    <div class="col" style="align-items:center;flex:none"><img class="phone" style="height:400px" src="img/3-confirm.png" alt="Confirm screen"><p style="font-size:18px;text-align:center;max-width:210px"><b>Confirm:</b> spoken + shown before saving</p></div>
-    <div class="col" style="align-items:center;flex:none"><img class="phone" style="height:400px" src="img/6-khata.png" alt="Khata screen"><p style="font-size:18px;text-align:center;max-width:210px"><b>Khata:</b> balances, overdue days, reminders</p></div>
-    <div class="col" style="align-items:center;flex:none"><img class="phone" style="height:400px" src="img/7-stock.png" alt="Stock screen"><p style="font-size:18px;text-align:center;max-width:210px"><b>Stock:</b> giant quantities, low stock in red</p></div>
+    <div class="col" style="align-items:center;flex:none"><img class="phone" style="height:400px" src="img/n-confirm.png" alt="Confirm screen"><p style="font-size:18px;text-align:center;max-width:210px"><b>Confirm:</b> spoken + shown before saving</p></div>
+    <div class="col" style="align-items:center;flex:none"><img class="phone" style="height:400px" src="img/n-khata.png" alt="Khata screen"><p style="font-size:18px;text-align:center;max-width:210px"><b>Khata:</b> balances, overdue days, reminders</p></div>
+    <div class="col" style="align-items:center;flex:none"><img class="phone" style="height:400px" src="img/n-cust.png" alt="Customer ledger"><p style="font-size:18px;text-align:center;max-width:210px"><b>Ledger:</b> Diya / Mila entries, speak to add</p></div>
     <div class="col" style="flex:1;max-width:330px">
       <ul>
         <li>Mobile-first web app, runs in any phone browser</li>
         <li>Demo data: 5 customers, 10 stock items</li>
-        <li>Data stays on the device (localStorage)</li>
-        <li>Works with <b>zero API keys</b>; AI upgrades are optional</li>
+        <li>Data on the device, plus an optional Supabase cloud khata</li>
+        <li>Works with <b>zero API keys</b>; owners add Gemini / ElevenLabs keys in Settings</li>
         <li><code>docker compose up</code> → port 3000</li>
       </ul>
     </div>
@@ -183,11 +183,11 @@
   <h2>Every paid service has a free fallback that already works</h2>
   <table>
     <tr><th>Dependency</th><th>Used for</th><th>Cost</th><th>If it gets costly or stops working</th></tr>
-    <tr><td>Web Speech API (browser)</td><td>Speech-to-text, hi-IN, live transcript</td><td><span class="pill g">Free</span></td><td>Gemini audio path listens to the recorded clip instead; tap-to-say sample commands still work. Next step: on-device open-source Indic ASR (e.g. AI4Bharat IndicConformer / Whisper).</td></tr>
+    <tr><td>Web Speech API (browser)</td><td>Live transcript, hi-IN (ElevenLabs Scribe does the final transcription when a key is set)</td><td><span class="pill g">Free</span></td><td>Gemini audio path listens to the recorded clip instead; tap-to-say sample commands still work. Next step: on-device open-source Indic ASR (e.g. AI4Bharat IndicConformer / Whisper).</td></tr>
     <tr><td>Chotu offline parser (ours)</td><td>Hinglish + Devanagari command understanding, numbers, fuzzy names</td><td><span class="pill g">Free</span></td><td>Runs on the phone and has no outside dependency. It is the default path for every command.</td></tr>
     <tr><td>Google Gemini (Flash)</td><td>Re-listens to noisy or unclear commands and returns structured JSON</td><td><span class="pill o">Paid, optional</span></td><td>Called only when the offline parser is unsure. If the price rises or the API fails, Chotu falls back to the offline parser and asks the owner to repeat. Swappable for any LLM or a self-hosted model.</td></tr>
-    <tr><td>ElevenLabs (multilingual TTS)</td><td>Natural Hinglish voice for replies</td><td><span class="pill o">Paid, optional</span></td><td>Automatic fallback to the phone's built-in voice (en-IN / hi-IN). Replies are cached, so repeated phrases cost nothing. Alternative: open-source Indic TTS.</td></tr>
-    <tr><td>Browser localStorage</td><td>Khata, stock, ledger</td><td><span class="pill g">Free</span></td><td>No server needed. Roadmap: encrypted backup to the owner's own Google Drive or WhatsApp export.</td></tr>
+    <tr><td>ElevenLabs (Scribe + TTS)</td><td>Hears the owner (Scribe speech-to-text) and speaks every reply</td><td><span class="pill o">Paid, optional</span></td><td>Automatic fallback to the phone's built-in voice (en-IN / hi-IN). Replies are cached, so repeated phrases cost nothing. Alternative: open-source Indic TTS.</td></tr>
+    <tr><td>localStorage + Supabase</td><td>Khata, stock, ledger; cloud copy keyed by a secret shop code</td><td><span class="pill g">Free tier</span></td><td>The phone copy always works offline. If Supabase is down or expensive, sync pauses and resumes later; any Postgres host can replace it.</td></tr>
   </table>
   <p style="margin-top:16px">Running cost target: <b>under ₹10 per shop per month</b>, because paid AI is used only on the hard cases.</p>
 </section>
