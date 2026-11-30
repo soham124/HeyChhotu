@@ -1,0 +1,7 @@
+video
+deck
+test
+.env
+*.md
+Dockerfile
+docker-compose.yml

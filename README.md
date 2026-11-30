@@ -12,6 +12,8 @@ docker compose up --build
 
 Open **http://localhost:3000**. No keys or `.env` are needed. The app starts and works fully offline in the browser.
 
+**Live demo:** https://heychhotu.vercel.app (use Chrome on Android or desktop for voice; the sample buttons work in any browser)
+
 Without Docker: `npm start` (Node 18+, zero dependencies).
 
 ## What it does
