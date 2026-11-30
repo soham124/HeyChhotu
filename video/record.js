@@ -98,9 +98,10 @@ async function tts(kind, text, file) {
   const browser = await chromium.launch({ channel: 'chrome' });
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, recordVideo: { dir: OUT, size: { width: 1920, height: 1080 } } });
   const page = await ctx.newPage();
+  if (process.env.OFFLINE) await ctx.route(/fonts.(googleapis|gstatic).com/, (r) => r.abort());
   const t0 = Date.now();
   const html = fs.readFileSync(path.join(__dirname, 'stage.html'), 'utf8').replace('APP_URL', process.env.APP_URL || 'http://localhost:3000/');
-  await page.setContent(html, { waitUntil: 'networkidle' });
+  await page.setContent(html, { waitUntil: 'load', timeout: 60000 }); await page.waitForTimeout(1500);
   const app = page.frames().find((f) => f.url().startsWith('http'));
   await app.waitForFunction(() => window.Chotu);
   await app.evaluate(() => { window.speechSynthesis && (window.speechSynthesis.speak = () => {}); window.Chotu.reset(); });
@@ -125,8 +126,8 @@ async function tts(kind, text, file) {
       await wait(Math.max(s.dur, sim) + 500);
       await page.evaluate(() => window.quote(''));
     } else if (op === 'chotu') { play(s); await wait(s.dur + 350); }
-    else if (op === 'click') { await app2.click(a); await wait(500); }
-    else if (op === 'eval') { await app2.evaluate(a); await wait(600); }
+    else if (op === 'click') { await app2.evaluate((sel) => document.querySelector(sel).click(), a); await page.evaluate(() => { document.querySelectorAll('*').forEach((e) => { e.scrollLeft = 0; e.scrollTop = 0; }); window.scrollTo(0, 0); }); await wait(500); }
+    else if (op === 'eval') { await app2.evaluate(a); await page.evaluate(() => { document.querySelectorAll('*').forEach((e) => { e.scrollLeft = 0; e.scrollTop = 0; }); }); await wait(600); }
     else if (op === 'wait') await wait(a);
   }
   const total = Date.now() - t0;
