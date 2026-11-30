@@ -60,6 +60,7 @@ const S = [
   ['wait', 2500],
 ];
 
+const NARR_TEMPO = 1.1;
 const sh = (cmd, args) => execFileSync(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] }).toString();
 const dur = (f) => parseFloat(sh('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]));
 
@@ -79,10 +80,18 @@ async function tts(kind, text, file) {
 
 (async () => {
   // 1) voice clips
-  const jobs = [];
-  S.forEach((s, i) => { if (['narr', 'owner', 'chotu'].includes(s[0])) { s.file = path.join(CLIPS, `${String(i).padStart(2, '0')}-${s[0]}.mp3`); jobs.push(tts(s[0], s[1], s.file)); } });
-  await Promise.all(jobs);
-  S.forEach((s) => { if (s.file) s.dur = dur(s.file) * 1000; });
+  for (const [i, s] of S.entries()) {
+    if (!['narr', 'owner', 'chotu'].includes(s[0])) continue;
+    s.file = path.join(CLIPS, `${String(i).padStart(2, '0')}-${s[0]}.mp3`);
+    if (fs.existsSync(s.file) && fs.statSync(s.file).size < 2000) fs.unlinkSync(s.file); // empty clip from a failed call
+    for (let attempt = 0; attempt < 4 && !fs.existsSync(s.file); attempt++) {
+      try { await tts(s[0], s[1], s.file); } catch (e) { console.warn('tts retry', i, attempt); }
+      if (fs.existsSync(s.file) && fs.statSync(s.file).size < 2000) fs.unlinkSync(s.file);
+      if (!fs.existsSync(s.file)) await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+    }
+    if (!fs.existsSync(s.file)) throw new Error('could not synthesise clip ' + i);
+  }
+  S.forEach((s) => { if (s.file) s.dur = dur(s.file) * 1000 / (s[0] === 'narr' ? NARR_TEMPO : 1); });
   console.log('voice total (s):', (S.reduce((a, s) => a + (s.dur || 0), 0) / 1000).toFixed(1));
 
   // 2) record
@@ -103,11 +112,11 @@ async function tts(kind, text, file) {
   const lead = Date.now() - t0; // trimmed later
   const events = [];
   const wait = (ms) => page.waitForTimeout(ms);
-  const play = (s) => events.push({ file: s.file, t: Date.now() - t0 });
+  const play = (s) => events.push({ file: s.file, t: Date.now() - t0, tempo: s[0] === 'narr' ? NARR_TEMPO : 1 });
   for (const s of S) {
     const [op, a, b] = s;
-    if (op === 'scene') { await page.evaluate((o) => window.scene(o), a); await wait(700); }
-    else if (op === 'narr') { play(s); await wait(s.dur + 450); }
+    if (op === 'scene') { await page.evaluate((o) => window.scene(o), a); await wait(500); }
+    else if (op === 'narr') { play(s); await wait(s.dur + 300); }
     else if (op === 'owner') {
       await page.evaluate((q) => window.quote(q), b);
       play(s);
@@ -115,7 +124,7 @@ async function tts(kind, text, file) {
       await app2.evaluate((t) => window.Chotu.simulate(t), b);
       await wait(Math.max(s.dur, sim) + 500);
       await page.evaluate(() => window.quote(''));
-    } else if (op === 'chotu') { play(s); await wait(s.dur + 500); }
+    } else if (op === 'chotu') { play(s); await wait(s.dur + 350); }
     else if (op === 'click') { await app2.click(a); await wait(500); }
     else if (op === 'eval') { await app2.evaluate(a); await wait(600); }
     else if (op === 'wait') await wait(a);
@@ -129,8 +138,8 @@ async function tts(kind, text, file) {
   const trim = Math.max(0, lead - 300) / 1000;
   const args = ['-y', '-i', vid];
   events.forEach((e) => args.push('-i', e.file));
-  const parts = events.map((e, i) => `[${i + 1}:a]adelay=${Math.round(e.t)}|${Math.round(e.t)},volume=1.0[a${i}]`);
-  const filter = parts.join(';') + ';' + events.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${events.length}:normalize=0,atrim=start=${trim},asetpts=PTS-STARTPTS[aout];[0:v]trim=start=${trim},setpts=PTS-STARTPTS,fps=30[vout]`;
+  const parts = events.map((e, i) => `[${i + 1}:a]${e.tempo !== 1 ? `atempo=${e.tempo},` : ''}adelay=${Math.round(e.t)}|${Math.round(e.t)},volume=1.0[a${i}]`);
+  const filter = parts.join(';') + ';' + events.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${events.length}:normalize=0,atrim=start=${trim},asetpts=PTS-STARTPTS[aout];[0:v]trim=start=${trim},setpts=PTS-STARTPTS,crop=1749:984:85:0,scale=1920:1080:flags=lanczos,fps=30[vout]`;
   const out = path.join(OUT, 'Chotu-Demo.mp4');
   args.push('-filter_complex', filter, '-map', '[vout]', '-map', '[aout]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', out);
   execFileSync('ffmpeg', args, { stdio: 'inherit' });

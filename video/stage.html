@@ -4,16 +4,16 @@
 <style>
   :root { --ink:#3A1D0B; --sf:#F28C28; --sfd:#D9690B; --cream:#FFF4E2; --ma:#8E2424; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; font-family: 'Baloo 2', sans-serif; color: var(--ink); }
+  html, body { margin: 0; width: 1920px; height: 984px; overflow: hidden; font-family: 'Baloo 2', sans-serif; color: var(--ink); }
   body { background: radial-gradient(1400px 900px at 78% 50%, #FFE2B0 0%, #FFF4E2 55%, #FFEBD0 100%); }
   .grain { position: absolute; inset: 0; background: repeating-linear-gradient(45deg, transparent 0 26px, rgba(242,140,40,.05) 26px 28px); }
   .blob { position: absolute; border-radius: 50%; filter: blur(10px); opacity: .55; transition: transform 2.4s cubic-bezier(.2,.8,.2,1); }
   .b1 { width: 620px; height: 620px; background: #FFC23D; right: -120px; top: -160px; }
   .b2 { width: 420px; height: 420px; background: #F28C28; left: -140px; bottom: -160px; opacity: .35; }
-  #left { position: absolute; left: 130px; top: 0; bottom: 0; width: 980px; display: flex; flex-direction: column; justify-content: center; transition: all .9s cubic-bezier(.2,.8,.2,1); }
-  body.full #left { left: 160px; width: 1600px; align-items: flex-start; }
+  #left { position: absolute; left: 215px; top: 0; bottom: 0; width: 980px; display: flex; flex-direction: column; justify-content: center; transition: all .9s cubic-bezier(.2,.8,.2,1); }
+  body.full #left { left: 230px; width: 1460px; align-items: flex-start; }
   #kick { font-size: 34px; font-weight: 800; color: var(--sfd); letter-spacing: 3px; text-transform: uppercase; margin: 0 0 8px; min-height: 48px; }
-  #title { font-size: 104px; font-weight: 800; line-height: 1.0; letter-spacing: -2px; margin: 0; }
+  #title { font-size: 96px; font-weight: 800; line-height: 1.0; letter-spacing: -2px; margin: 0; }
   body.full #title { font-size: 132px; }
   #title .w { display: inline-block; opacity: 0; transform: translateY(40px) rotate(2deg); animation: in .6s cubic-bezier(.2,.9,.3,1.2) forwards; margin-right: .22em; }
   #title .hl { color: var(--sfd); }
@@ -26,12 +26,12 @@
   #quote.on { opacity: 1; transform: none; }
   #quote .mic { width: 64px; height: 64px; border-radius: 50%; background: var(--sf); display: grid; place-items: center; flex: none; }
   #quote .who { font-size: 26px; color: #9a6a45; display: block; font-weight: 700; }
-  #phone { position: absolute; right: 190px; top: 50%; width: 478px; height: 990px; margin-top: -495px; border-radius: 64px; background: #2A1508; padding: 16px; box-shadow: 0 40px 80px rgba(58,29,11,.35), 0 0 0 3px #4a2a14 inset; transition: transform 1s cubic-bezier(.2,.8,.2,1), opacity .8s; }
+  #phone { position: absolute; right: 230px; top: 50%; width: 440px; height: 924px; margin-top: -462px; border-radius: 64px; background: #2A1508; padding: 16px; box-shadow: 0 40px 80px rgba(58,29,11,.35), 0 0 0 3px #4a2a14 inset; transition: transform 1s cubic-bezier(.2,.8,.2,1), opacity .8s; }
   #phone.off { transform: translateX(760px) rotate(8deg); opacity: 0; }
-  #phone .scr { width: 446px; height: 958px; border-radius: 50px; overflow: hidden; background: #FFF4E2; position: relative; }
-  #phone iframe { border: 0; width: 412px; height: 885px; transform: scale(1.0825); transform-origin: 0 0; }
+  #phone .scr { width: 408px; height: 892px; border-radius: 50px; overflow: hidden; background: #FFF4E2; position: relative; }
+  #phone iframe { border: 0; width: 408px; height: 892px; }
   #phone .notch { position: absolute; top: 26px; left: 50%; width: 120px; height: 30px; margin-left: -60px; background: #2A1508; border-radius: 20px; z-index: 3; }
-  #tag { position: absolute; left: 130px; bottom: 60px; font-size: 30px; font-weight: 700; color: #9a6a45; display: flex; gap: 14px; align-items: center; }
+  #tag { position: absolute; left: 215px; bottom: 40px; font-size: 30px; font-weight: 700; color: #9a6a45; display: flex; gap: 14px; align-items: center; }
   #tag b { color: var(--ink); }
   #flash { position: absolute; inset: 0; background: var(--sf); opacity: 0; pointer-events: none; transition: opacity .25s; }
 </style></head>
@@ -43,7 +43,7 @@
     <p id="sub"></p>
     <div id="quote"><span class="mic"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></span><span><span class="who">Dukaandaar bolta hai</span><span id="qt"></span></span></div>
   </div>
-  <div id="phone" class="off"><div class="scr"><div class="notch"></div><iframe id="app" src="APP_URL"></iframe></div></div>
+  <div id="phone" class="off"><div class="scr"><iframe id="app" src="APP_URL"></iframe></div></div>
   <div id="tag"><b>Chotu</b> · voice-first kirana manager</div>
   <div id="flash"></div>
 <script>
