@@ -3,7 +3,7 @@ services:
     build: .
     image: heychhotu:latest
     ports:
-      - "3000:3000"
+      - "${HOST_PORT:-3000}:3000"
     environment:
       # All optional. Without them Chotu runs fully offline in the browser.
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}

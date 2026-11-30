@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chotu: Pitch Deck</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root { --bg:#FFF4E2; --ink:#3A1D0B; --ink2:#7A4A2A; --sf:#F28C28; --sfd:#D9690B; --tu:#FFC23D; --ma:#8E2424; --gr:#1F8A4C; --line:#F1D3A8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Baloo 2', system-ui, sans-serif; color: var(--ink); background: #ddd; }
+  .s { width: 1280px; height: 720px; padding: 40px 64px 48px; position: relative; overflow: hidden; background: var(--bg); page-break-after: always; display: flex; flex-direction: column; }
+  .s::after { content: attr(data-n); position: absolute; right: 40px; bottom: 26px; font-size: 18px; color: var(--ink2); font-weight: 600; }
+  .s .foot { position: absolute; left: 72px; bottom: 26px; font-size: 18px; color: var(--ink2); font-weight: 600; }
+  .kick { font-size: 22px; font-weight: 800; color: var(--sfd); text-transform: uppercase; letter-spacing: 2px; margin: 0 0 6px; }
+  h1 { font-size: 88px; line-height: .95; margin: 0; font-weight: 800; letter-spacing: -2px; }
+  h2 { font-size: 44px; line-height: 1.05; margin: 0 0 16px; font-weight: 800; letter-spacing: -1px; }
+  p, li { font-size: 22px; line-height: 1.28; margin: 0; }
+  ul { margin: 0; padding-left: 26px; display: flex; flex-direction: column; gap: 8px; }
+  li::marker { color: var(--sf); }
+  b, strong { color: var(--ma); }
+  .row { display: flex; gap: 40px; flex: 1; min-height: 0; }
+  .col { flex: 1; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .card { background: #fff; border-radius: 22px; padding: 16px 22px; box-shadow: 0 5px 0 rgba(122,74,42,.12); border: 3px solid var(--line); }
+  .card h3 { margin: 0 0 4px; font-size: 25px; font-weight: 800; }
+  .card p { font-size: 20px; }
+  .big { font-size: 64px; font-weight: 800; line-height: 1; color: var(--ma); }
+  .phone { height: 500px; border-radius: 34px; border: 10px solid var(--ink); box-shadow: 0 20px 40px rgba(58,29,11,.25); background: #fff; }
+  .quote { font-size: 34px; font-weight: 800; background: #fff; border-radius: 26px; padding: 18px 28px; border: 3px solid var(--line); }
+  .quote em { font-style: normal; color: var(--sfd); }
+  table { border-collapse: collapse; width: 100%; font-size: 17px; }
+  th { text-align: left; font-size: 20px; color: var(--ink2); padding: 6px 12px; border-bottom: 3px solid var(--line); }
+  td { padding: 6px 10px; border-bottom: 2px solid var(--line); vertical-align: top; line-height: 1.25; }
+  td:first-child { font-weight: 800; white-space: nowrap; }
+  .pill { display: inline-block; padding: 2px 14px; border-radius: 999px; font-size: 18px; font-weight: 800; }
+  .g { background: #DDF3E5; color: var(--gr); } .o { background: #FFE7C2; color: var(--sfd); }
+  .title { background: radial-gradient(900px 500px at 85% 40%, #FFC56E, var(--sf) 55%, var(--sfd)); color: #fff; justify-content: center; }
+  .title b { color: #fff; }
+  .title .kick { color: #FFE7C2; }
+  .logo { width: 96px; height: 96px; border-radius: 26px; background: #fff; display: grid; place-items: center; margin-bottom: 26px; box-shadow: 0 6px 0 rgba(0,0,0,.15); }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .step { background: #fff; border-radius: 22px; padding: 18px 20px; border: 3px solid var(--line); }
+  .step .n { width: 44px; height: 44px; border-radius: 50%; background: var(--sf); color: #fff; font-weight: 800; font-size: 24px; display: grid; place-items: center; margin-bottom: 8px; }
+  .step p { font-size: 18px; }
+  .step h3 { margin: 0 0 4px; font-size: 24px; }
+  .phase { border-left: 6px solid var(--sf); padding: 4px 0 4px 18px; }
+  .phase h3 { margin: 0; font-size: 26px; }
+  .phase p { font-size: 19px; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="s title" data-n="">
+  <div class="logo"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#F28C28" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></div>
+  <p class="kick">Voice-first · Hinglish · Kirana</p>
+  <h1>Chotu (छोटू)</h1>
+  <p style="font-size:38px;font-weight:700;margin-top:14px;max-width:900px;line-height:1.15">The shop manager that India's 12 million kirana owners can run just by talking.</p>
+  <p style="font-size:30px;margin-top:30px;font-weight:700">“Ramesh ko 500 udhaar, 2 kilo cheeni.” Done. No typing.</p>
+  <p class="foot" style="color:#FFE7C2">Team: Soham Ambore · Sumit Akhuli · Mohammed Masihuddin  |  github.com/soham124/HeyChhotu</p>
+</section>
+
+<!-- 2 -->
+<section class="s" data-n="2">
+  <p class="kick">The problem</p>
+  <h2>India's kirana shops run on paper notebooks and memory</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card"><h3>Forgotten udhaar bleeds money</h3><p>Goods go out on credit, the entry is never written, the notebook gets lost, and the money is gone. Credit is how kiranas keep regular customers, and it is also where the biggest leak is.</p></div>
+      <div class="card"><h3>Stock runs out without warning</h3><p>Nobody counts stock until a customer asks for something that has run out. The sale walks to the next shop.</p></div>
+    </div>
+    <div class="col">
+      <div class="card"><h3>No idea of profit</h3><p>At month's end the owner can't say whether the shop made money. Daily sales, credit and payments are never totalled.</p></div>
+      <div class="card"><h3>Existing apps don't fit</h3><p>Khata and billing apps assume English, typing and small screens full of buttons, menus and forms. Owners with little formal education, busy hands and eyes on customers give up on them.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="s" data-n="3">
+  <p class="kick">Who has it, where, how often</p>
+  <h2>12M+ shops. Every sale. All day, every day.</h2>
+  <div class="row">
+    <div class="col" style="flex:.8">
+      <div class="card"><div class="big">12M+</div><p>kirana stores across India, each run by an owner and often one family helper: about <b>12–15 million owners</b>.</p></div>
+      <div class="card"><div class="big">Dozens</div><p>of credit entries, sales and stock checks per shop, <b>every day</b>. This is the whole working day, not a once-a-week task.</p></div>
+    </div>
+    <div class="col">
+      <ul>
+        <li><b>Who:</b> kirana owners in small towns and cities, often with little formal education and little comfort with English or smartphone apps.</li>
+        <li><b>Where:</b> at the shop counter, which is noisy (customers, fans, traffic), with hands busy weighing and packing.</li>
+        <li><b>What they already do well:</b> talk. They speak to customers all day in Hindi and Hinglish, switching languages mid-sentence.</li>
+        <li><b>Also affected:</b> their customers (disputes over forgotten credit) and the families who live on the shop's income.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="s" data-n="4">
+  <p class="kick">The solution</p>
+  <h2>Chotu: speak once, the shop updates itself</h2>
+  <div class="row">
+    <div class="col" style="flex:1.35">
+      <p class="quote">“<em>Ramesh ko 500 udhaar, 2 kilo cheeni</em>”</p>
+      <p>Chotu adds ₹500 to Ramesh's khata, deducts 2 kg sugar from stock, and says back: <b>“Ho gaya. Ramesh ka udhaar ab ₹1,500 hai.”</b></p>
+      <ul>
+        <li><b>Udhaar:</b> “Priya ko do packet biscuit likh do”</li>
+        <li><b>Payment:</b> “Sharma ji ne 200 de diye” / “Imran se paanch sau mile”</li>
+        <li><b>Sale & stock:</b> “Dedh kilo daal becha”, “50 kilo aata aaya”</li>
+        <li><b>Questions:</b> “Kitna stock bacha hai?”, “Ramesh ka kitna udhaar hai?”</li>
+        <li><b>Din ka hisaab:</b> one button speaks today's sales, credit given, payments received and who is overdue</li>
+        <li><b>Reminders:</b> overdue customers flagged and a spoken or WhatsApp reminder in one tap</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:.65;align-items:center"><img class="phone" src="img/4-done.png" alt="Chotu home screen after saving an udhaar entry"></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="s" data-n="5">
+  <p class="kick">How the voice flow works</p>
+  <h2>Built for trust: confirm before every save, never guess</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3>Hold & speak</h3><p>One giant mic button. Push-to-talk, so it only listens while held. “Boliye, sun raha hoon.”</p></div>
+    <div class="step"><div class="n">2</div><h3>Live words</h3><p>The transcript appears in huge text as the owner speaks. Hindi, English or both.</p></div>
+    <div class="step"><div class="n">3</div><h3>Understand</h3><p>Hinglish parser: names, items, quantities, and numbers like “paanch sau” or “five hundred”.</p></div>
+    <div class="step"><div class="n">4</div><h3>Speak back</h3><p>“Ramesh ko ₹500 udhaar, 2 kilo cheeni. Sahi hai?” is spoken aloud and shown in giant text.</p></div>
+    <div class="step"><div class="n">5</div><h3>Haan / Galat</h3><p>Two giant buttons. “Galat hai” throws the entry away and listens again.</p></div>
+    <div class="step"><div class="n">6</div><h3>Save & answer</h3><p>Khata and stock update. “Ho gaya. Ramesh ka udhaar ab ₹1,500 hai.”</p></div>
+    <div class="step"><div class="n">7</div><h3>Unclear? Ask again</h3><p>Low confidence means no save: “Phir se boliye, awaaz saaf nahi aayi”, and it shows what it heard.</p></div>
+    <div class="step"><div class="n">8</div><h3>Undo</h3><p>“Wapas lo” removes the last entry. Mistakes are cheap to fix.</p></div>
+  </div>
+  <p style="margin-top:22px">Nothing on screen is smaller than 20px. No menus, no settings, no login, no typing anywhere.</p>
+</section>
+
+<!-- 6 -->
+<section class="s" data-n="6">
+  <p class="kick">The working prototype</p>
+  <h2>One screen at a time, giant text, warm colours</h2>
+  <div class="row" style="gap:22px;align-items:flex-start">
+    <div class="col" style="align-items:center;flex:none"><img class="phone" style="height:400px" src="img/3-confirm.png" alt="Confirm screen"><p style="font-size:18px;text-align:center;max-width:210px"><b>Confirm:</b> spoken + shown before saving</p></div>
+    <div class="col" style="align-items:center;flex:none"><img class="phone" style="height:400px" src="img/6-khata.png" alt="Khata screen"><p style="font-size:18px;text-align:center;max-width:210px"><b>Khata:</b> balances, overdue days, reminders</p></div>
+    <div class="col" style="align-items:center;flex:none"><img class="phone" style="height:400px" src="img/7-stock.png" alt="Stock screen"><p style="font-size:18px;text-align:center;max-width:210px"><b>Stock:</b> giant quantities, low stock in red</p></div>
+    <div class="col" style="flex:1;max-width:330px">
+      <ul>
+        <li>Mobile-first web app, runs in any phone browser</li>
+        <li>Demo data: 5 customers, 10 stock items</li>
+        <li>Data stays on the device (localStorage)</li>
+        <li>Works with <b>zero API keys</b>; AI upgrades are optional</li>
+        <li><code>docker compose up</code> → port 3000</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="s" data-n="7">
+  <p class="kick">Who it is for</p>
+  <h2>12–15 million owners, starting with the ones every app leaves behind</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card"><h3>Primary user</h3><p>Kirana owner in a Tier-2/3 town or village. Speaks Hindi or Hinglish, reads little English, uses a basic Android phone with WhatsApp. Runs the shop alone or with one helper.</p></div>
+      <div class="card"><h3>Also benefits</h3><p>Customers get no more arguments over forgotten credit, because the khata is spoken and clear. Family members can see the day's hisaab without reading a notebook.</p></div>
+    </div>
+    <div class="col">
+      <div class="card"><h3>What changes for them</h3>
+        <ul style="gap:6px">
+          <li>Udhaar is recorded the moment it is spoken, so money stops leaking.</li>
+          <li>Stock-outs drop because the shop knows what is left without counting.</li>
+          <li>The owner knows the real daily sales instead of guessing at month's end.</li>
+          <li>No new skill to learn: they just talk.</li>
+        </ul>
+      </div>
+      <div class="card"><h3>Later segments</h3><p>Medical stores, dairy booths, hardware shops and street vendors: anyone who sells on credit.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="s" data-n="8">
+  <p class="kick">What it depends on</p>
+  <h2>Every paid service has a free fallback that already works</h2>
+  <table>
+    <tr><th>Dependency</th><th>Used for</th><th>Cost</th><th>If it gets costly or stops working</th></tr>
+    <tr><td>Web Speech API (browser)</td><td>Speech-to-text, hi-IN, live transcript</td><td><span class="pill g">Free</span></td><td>Gemini audio path listens to the recorded clip instead; tap-to-say sample commands still work. Next step: on-device open-source Indic ASR (e.g. AI4Bharat IndicConformer / Whisper).</td></tr>
+    <tr><td>Chotu offline parser (ours)</td><td>Hinglish + Devanagari command understanding, numbers, fuzzy names</td><td><span class="pill g">Free</span></td><td>Runs on the phone and has no outside dependency. It is the default path for every command.</td></tr>
+    <tr><td>Google Gemini (Flash)</td><td>Re-listens to noisy or unclear commands and returns structured JSON</td><td><span class="pill o">Paid, optional</span></td><td>Called only when the offline parser is unsure. If the price rises or the API fails, Chotu falls back to the offline parser and asks the owner to repeat. Swappable for any LLM or a self-hosted model.</td></tr>
+    <tr><td>ElevenLabs (multilingual TTS)</td><td>Natural Hinglish voice for replies</td><td><span class="pill o">Paid, optional</span></td><td>Automatic fallback to the phone's built-in voice (en-IN / hi-IN). Replies are cached, so repeated phrases cost nothing. Alternative: open-source Indic TTS.</td></tr>
+    <tr><td>Browser localStorage</td><td>Khata, stock, ledger</td><td><span class="pill g">Free</span></td><td>No server needed. Roadmap: encrypted backup to the owner's own Google Drive or WhatsApp export.</td></tr>
+  </table>
+  <p style="margin-top:16px">Running cost target: <b>under ₹10 per shop per month</b>, because paid AI is used only on the hard cases.</p>
+</section>
+
+<!-- 9 -->
+<section class="s" data-n="9">
+  <p class="kick">Launch plan</p>
+  <h2>Door to door, then distributor to distributor</h2>
+  <div class="row">
+    <div class="col">
+      <div class="phase"><h3>Month 0–1 · Pilot: 25 shops</h3><p>Our team sets Chotu up in person at kiranas in our own neighbourhoods. We sit at the counter for an hour, watch real commands in real noise, and fix what breaks.</p></div>
+      <div class="phase"><h3>Month 2–4 · 1,000 shops</h3><p>Shop-to-shop referral (“ek dukaan, doosri dukaan”), short Hindi demo videos on YouTube Shorts and Instagram Reels, and kirana WhatsApp groups. A free khata hooks owners; the WhatsApp reminders are what gets shared.</p></div>
+      <div class="phase"><h3>Month 5–12 · Scale through distributors</h3><p>FMCG distributors and their salesmen visit each kirana weekly. They onboard shops while taking orders, and in return get a voice “reorder” that goes straight to them.</p></div>
+    </div>
+    <div class="col" style="flex:.8">
+      <div class="card"><h3>Grow</h3><ul style="gap:6px"><li>Add Marathi, Bengali, Tamil, Telugu and Gujarati voices</li><li>Android app with offline speech</li><li>Supplier reorder by voice</li></ul></div>
+      <div class="card"><h3>Business model</h3><ul style="gap:6px"><li><b>Free:</b> voice khata, stock, day hisaab</li><li><b>₹99/month:</b> auto WhatsApp reminders, backup, multi-device, monthly profit report</li><li><b>B2B:</b> distributor reorder leads, anonymised demand trends</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="s" data-n="10">
+  <p class="kick">How we'll know it worked · biggest risk</p>
+  <h2>Success means the notebook goes away</h2>
+  <div class="row">
+    <div class="col">
+      <div class="card"><h3>Signals</h3><ul style="gap:6px">
+        <li><b>80%</b> of credit entries recorded by voice within the first week</li>
+        <li>Payments collected after spoken or WhatsApp reminders rise in month one</li>
+        <li>Fewer stock-out days</li>
+        <li>Owners open Chotu every day with nobody's help</li>
+        <li>The clearest one: an owner who can't read or type runs the whole shop by voice and won't go back to the notebook</li>
+      </ul></div>
+    </div>
+    <div class="col">
+      <div class="card"><h3>Main risk: a wrong entry destroys trust</h3><p>Speech recognition can fail in a noisy shop, or mishear a name or a number.</p></div>
+      <div class="card"><h3>Mitigations built into the prototype</h3><ul style="gap:6px">
+        <li>Spoken confirmation before every save: “Sahi hai?”</li>
+        <li>Never saves on low confidence; asks again and shows what it heard</li>
+        <li>Push-to-talk, noise-suppressed mic, Gemini re-listen on hard cases</li>
+        <li>One-tap undo (“Wapas lo”); every balance visible on the khata screen</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="s title" data-n="">
+  <p class="kick">Try it</p>
+  <h1 style="font-size:76px">Boliye. Chotu sun raha hai.</h1>
+  <p style="font-size:30px;margin-top:26px;font-weight:700">Code: github.com/soham124/HeyChhotu (run with <code>docker compose up</code>, no keys needed)</p>
+  <p style="font-size:30px;margin-top:8px;font-weight:700" id="live">Live: LIVE_URL</p>
+  <p style="font-size:26px;margin-top:30px">Soham Ambore · Sumit Akhuli · Mohammed Masihuddin</p>
+</section>
+
+</body>
+</html>
