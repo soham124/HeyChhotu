@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#F28C28" />
+  <meta name="description" content="Chotu: voice-first Hinglish manager for kirana stores. Udhaar khata, stock and daily hisaab — just speak." />
+  <title>Chotu · Kirana ka awaaz wala manager</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></symbol>
+    <symbol id="i-speak" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  </svg>
+
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <span class="logo" aria-hidden="true"><svg><use href="#i-mic"/></svg></span>
+        <span class="brand-name">Chotu</span>
+        <span class="brand-sub">छोटू</span>
+      </div>
+      <span id="engine" class="engine" title="Voice engine">Offline</span>
+    </header>
+
+    <!-- HOME: speak -->
+    <main id="view-bolo" class="view active" aria-label="Bolo">
+      <section id="reply" class="reply" aria-live="polite">
+        <p class="reply-text" id="replyText">Namaste! Mic dabaa ke boliye.</p>
+        <div id="replyExtra"></div>
+      </section>
+
+      <p id="heard" class="heard" aria-live="polite"></p>
+
+      <div class="mic-wrap">
+        <span class="ring r1"></span><span class="ring r2"></span>
+        <button id="mic" class="mic" aria-label="Dabaa ke boliye">
+          <svg><use href="#i-mic"/></svg>
+        </button>
+      </div>
+      <p class="mic-hint" id="micHint">Dabaa ke rakhiye, boliye</p>
+
+      <button id="undo" class="btn ghost undo" hidden><svg><use href="#i-undo"/></svg> Wapas lo</button>
+      <button id="hisaabBtn" class="btn big saffron"><svg><use href="#i-receipt"/></svg> Din ka hisaab</button>
+
+      <section class="tries">
+        <p class="tries-title">Ya yeh dabaiye:</p>
+        <div id="tries" class="tries-list"></div>
+      </section>
+    </main>
+
+    <!-- KHATA -->
+    <main id="view-khata" class="view" aria-label="Khata">
+      <div class="total">
+        <span class="total-label">Kul udhaar</span>
+        <span class="total-num" id="totalUdhaar">₹0</span>
+      </div>
+      <div id="khataList" class="cards"></div>
+    </main>
+
+    <!-- STOCK -->
+    <main id="view-stock" class="view" aria-label="Stock">
+      <div class="total">
+        <span class="total-label">Stock</span>
+        <span class="total-sub" id="lowCount"></span>
+      </div>
+      <div id="stockList" class="grid"></div>
+      <button id="reset" class="btn ghost reset">Demo data wapas shuru karo</button>
+    </main>
+
+    <nav class="tabs" aria-label="Screens">
+      <button class="tab active" data-view="bolo"><svg><use href="#i-mic"/></svg><span>Bolo</span></button>
+      <button class="tab" data-view="khata"><svg><use href="#i-book"/></svg><span>Khata</span></button>
+      <button class="tab" data-view="stock"><svg><use href="#i-box"/></svg><span>Stock</span></button>
+    </nav>
+  </div>
+
+  <!-- listening overlay -->
+  <div id="listen" class="overlay listen" hidden>
+    <p class="listen-title">Boliye, sun raha hoon…</p>
+    <p class="listen-live" id="live"></p>
+    <div class="mic-wrap big">
+      <span class="ring r1"></span><span class="ring r2"></span>
+      <button id="micBig" class="mic hot" aria-label="Bol diya"><svg><use href="#i-mic"/></svg></button>
+    </div>
+    <p class="mic-hint" id="listenHint">Chhodiye jab bol chuke</p>
+  </div>
+
+  <!-- thinking -->
+  <div id="think" class="overlay think" hidden>
+    <div class="dots"><span></span><span></span><span></span></div>
+    <p class="think-text">Samajh raha hoon…</p>
+  </div>
+
+  <!-- confirm -->
+  <div id="confirm" class="overlay confirm" hidden>
+    <p class="confirm-heard" id="confirmHeard"></p>
+    <p class="confirm-text" id="confirmText"></p>
+    <div id="confirmChips" class="chips"></div>
+    <p class="confirm-warn" id="confirmWarn"></p>
+    <div class="confirm-btns">
+      <button id="yes" class="btn huge green"><svg><use href="#i-check"/></svg> Haan, sahi hai</button>
+      <button id="no" class="btn huge red"><svg><use href="#i-x"/></svg> Galat hai, dobara bolo</button>
+    </div>
+  </div>
+
+  <script src="/js/parser.js"></script>
+  <script src="/js/seed.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

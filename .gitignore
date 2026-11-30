@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.vercel/
+video/renders/
+video/node_modules/
+*.log
+.DS_Store

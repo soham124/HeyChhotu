@@ -1,0 +1,2 @@
+{ "name": "Chotu - Kirana ka awaaz wala manager", "short_name": "Chotu", "start_url": "/", "display": "standalone",
+  "background_color": "#FFF4E2", "theme_color": "#F28C28", "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
